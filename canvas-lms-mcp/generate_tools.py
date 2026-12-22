@@ -3,7 +3,7 @@ import re
 import json
 
 # Paths
-WORKSPACE_DIR = "/home/likr/work/likr/canvas-lms-agent"
+WORKSPACE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS_DIR = os.path.join(WORKSPACE_DIR, "docs/services/canvas/resources")
 TOOLS_DIR = os.path.join(WORKSPACE_DIR, "canvas-lms-mcp/tools")
 

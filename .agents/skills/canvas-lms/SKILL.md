@@ -27,8 +27,10 @@ npm --silent --prefix canvas-lms-mcp start
 > Always run with the `--silent` flag when invoking `npm` over stdio. If `--silent` is omitted, `npm` writes startup banners to `stdout`, which corrupts the stdio JSON-RPC protocol stream and causes the agent connection to fail.
 
 Make sure the following environment variables are supplied:
-- `CANVAS_API_TOKEN`: The API access token generated from Canvas User Settings.
+- `CANVAS_API_TOKEN`: The API access token generated from Canvas User Settings (not required for offline `search_canvas_api`).
 - `CANVAS_BASE_URL`: The URL of your Canvas instance (e.g., `https://<your-institution>.instructure.com`; defaults to `https://canvas.instructure.com`).
+- `CANVAS_READ_ONLY` *(optional)*: Set to `true` to hide and block `POST`/`PUT`/`DELETE` tools server-side.
+- `CANVAS_API_TIMEOUT_MS` *(optional)*: Request timeout in milliseconds (default `30000`).
 
 ---
 
@@ -36,9 +38,9 @@ Make sure the following environment variables are supplied:
 
 ### Dynamic Tool Execution
 The `canvas-lms` skill no longer uses direct endpoint tools (like `get_courses`). Instead, it provides a set of 5 dynamic tools:
-1. `search_canvas_api`: Use this to look up the exact HTTP method, API path, and parameter schema based on keywords (e.g., `query: "courses"`).
+1. `search_canvas_api`: Use this to look up the exact HTTP method, API path, and parameter schema using space-separated keywords (e.g., `query: "get users"` or `query: "courses assignments"`). Optionally pass `method` (`GET`/`POST`/`PUT`/`DELETE`) and `limit` (default `50`, max `100`).
 2. Method-specific execution tools: Use these to execute the API call based on the HTTP method of the endpoint:
-   - `call_canvas_api_get`: For `GET` requests (read-only). Takes `path` and optional `query_params`.
+   - `call_canvas_api_get`: For `GET` requests (read-only). Takes `path`, optional `query_params`, optional `auto_paginate` (boolean), and optional `max_pages` (default `10`, max `50`).
    - `call_canvas_api_post`: For `POST` requests (creates resources). Takes `path`, optional `query_params`, and optional `body_params`.
    - `call_canvas_api_put`: For `PUT` requests (updates resources). Takes `path`, optional `query_params`, and optional `body_params`.
    - `call_canvas_api_delete`: For `DELETE` requests (deletes resources). Takes `path` and optional `query_params`.
@@ -52,9 +54,9 @@ Splitting execution tools by HTTP method enables MCP clients to auto-approve rea
 - **Nested `body_params`**: When Canvas API documentation lists bracket-notated parameters (e.g., `assignment[name]`, `enrollment[user_id]`, `submission[posted_grade]`), pass them as nested JSON objects inside `body_params` (e.g., `{ "path": "/api/v1/courses/12345/assignments", "body_params": { "assignment": { "name": "Homework 1" } } }`).
 
 ### Pagination
-Canvas API pagination must be handled manually by the agent. The execution tools (e.g., `call_canvas_api_get`) do NOT automatically fetch all pages.
-- Canvas defaults to a small `per_page` (typically 10, max 100). When you expect multiple results, explicitly pass `page` and `per_page` within `query_params` (e.g., `query_params: { page: 1, per_page: 50 }`).
-- If the length of the array returned by the API call is equal to your `per_page` value, assume there may be a next page. Increment `page` and fetch again if you need more records.
+`call_canvas_api_get` returns a single page by default:
+- Canvas defaults to a small `per_page` (typically 10, max 100). When you expect multiple results, explicitly pass `page` and `per_page` within `query_params` (e.g., `query_params: { page: 1, per_page: 50 }`), and increment `page` if the returned array length equals `per_page`.
+- Alternatively, pass `auto_paginate: true` (and optionally `max_pages`, default `10`, max `50`) to have `call_canvas_api_get` automatically follow Canvas same-origin `Link` `rel="next"` headers for array responses.
 
 ---
 

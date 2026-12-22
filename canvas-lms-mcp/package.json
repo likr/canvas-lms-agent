@@ -22,9 +22,9 @@
     "test": "node --test tests/**/*.test.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.1",
-    "axios": "^1.7.9",
-    "dotenv": "^16.4.7"
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "axios": "^1.22.0",
+    "dotenv": "^16.6.1"
   },
   "keywords": [
     "mcp",

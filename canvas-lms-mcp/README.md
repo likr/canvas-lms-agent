@@ -18,23 +18,24 @@ A Model Context Protocol (MCP) server that connects Large Language Models (LLMs)
 
 | Tool | Description | Arguments |
 | --- | --- | --- |
-| `search_canvas_api` | Search Canvas LMS API endpoints and parameter schemas by path or description (returns up to 50 matches plus `total_matches` and `truncated`). | `query` (string, required) |
-| `call_canvas_api_get` | Execute a `GET` request to retrieve Canvas resources. | `path` (string, required), `query_params` (object) |
-| `call_canvas_api_post` | Execute a `POST` request to create Canvas resources. | `path` (string, required), `query_params` (object), `body_params` (object) |
-| `call_canvas_api_put` | Execute a `PUT` request to update Canvas resources. | `path` (string, required), `query_params` (object), `body_params` (object) |
-| `call_canvas_api_delete` | Execute a `DELETE` request to delete Canvas resources. | `path` (string, required), `query_params` (object) |
+| `search_canvas_api` | Search Canvas LMS API endpoints and parameter schemas using space-separated keywords matched across method, path, description, and parameter names (returns matching endpoints plus `total_matches` and `truncated`). | `query` (string, required), `method` (`GET`/`POST`/`PUT`/`DELETE`, optional), `limit` (integer, default 50, max 100) |
+| `call_canvas_api_get` | Execute a `GET` request to retrieve Canvas resources (retries `429` and transient `502`/`503`/`504`). | `path` (string, required), `query_params` (object), `auto_paginate` (boolean, default `false`), `max_pages` (integer, default 10, max 50) |
+| `call_canvas_api_post` | Execute a `POST` request to create Canvas resources (retries `429`). | `path` (string, required), `query_params` (object), `body_params` (object) |
+| `call_canvas_api_put` | Execute a `PUT` request to update Canvas resources (retries `429`). | `path` (string, required), `query_params` (object), `body_params` (object) |
+| `call_canvas_api_delete` | Execute a `DELETE` request to delete Canvas resources (retries `429`). | `path` (string, required), `query_params` (object) |
 
-### Recommended Auto-Approve Configuration
+### Recommended Auto-Approve Configuration & Read-Only Mode
 
-Because tools are separated by HTTP method, MCP clients can safely apply fine-grained approval rules:
+Because tools are separated by HTTP method and declare MCP Tool Annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`), MCP clients can safely apply fine-grained approval rules:
 
 - **Auto-approve (read-only)**: `search_canvas_api`, `call_canvas_api_get`
 - **Require confirmation (mutating)**: `call_canvas_api_post`, `call_canvas_api_put`, `call_canvas_api_delete`
+- **Server-side read-only mode**: Set `CANVAS_READ_ONLY=true` to hide and block `call_canvas_api_post`, `call_canvas_api_put`, and `call_canvas_api_delete`.
 
 ### Important Usage Notes
 
-- **Concrete paths**: Replace path parameter placeholders (e.g., `:course_id`, `:id`) before calling. Pass `/api/v1/courses/12345/assignments`, not `/api/v1/courses/:course_id/assignments`.
-- **Manual pagination**: The execution tools do **not** auto-paginate. Pass `page` and `per_page` in `query_params` (Canvas typically defaults to 10 items per page, max 100), and fetch the next page when the returned array length equals `per_page`.
+- **Concrete relative paths**: Replace path parameter placeholders (e.g., `:course_id`, `:id`) before calling. Pass `/api/v1/courses/12345/assignments`, not `/api/v1/courses/:course_id/assignments`. Absolute URLs, protocol-relative URLs (`//...`), backslashes, and `..` traversal segments are rejected to protect credentials.
+- **Pagination**: `call_canvas_api_get` returns a single page by default. Pass `page` and `per_page` in `query_params` (Canvas typically defaults to 10 items per page, max 100), or set `auto_paginate: true` (with optional `max_pages`, default 10, max 50) to follow Canvas `Link` `rel="next"` headers automatically for same-origin array responses.
 - **Nested body parameters**: When a Canvas API endpoint documents bracket-notated parameters (e.g., `assignment[name]`, `enrollment[user_id]`), pass a nested JSON object inside `body_params`:
   ```json
   {
@@ -168,8 +169,10 @@ npx skills add likr/canvas-lms-agent@canvas-lms
 
 | Variable | Description | Default |
 | --- | --- | --- |
-| `CANVAS_BASE_URL` | The base URL of your Canvas LMS instance (e.g., `https://canvas.instructure.com`). | `https://canvas.instructure.com` |
-| `CANVAS_API_TOKEN` | Your Canvas API personal access token. **(Required)** | None |
+| `CANVAS_BASE_URL` | The base URL of your Canvas LMS instance (`http://` or `https://`, e.g., `https://canvas.instructure.com`). | `https://canvas.instructure.com` |
+| `CANVAS_API_TOKEN` | Your Canvas API personal access token. **(Required for API calls; `search_canvas_api` works offline)** | None |
+| `CANVAS_READ_ONLY` | When set to `true`, `1`, or `yes`, hides and blocks all mutating tools (`POST`/`PUT`/`DELETE`). | `false` |
+| `CANVAS_API_TIMEOUT_MS` | HTTP request timeout in milliseconds (positive integer). | `30000` |
 
 ---
 
@@ -199,6 +202,10 @@ If you wish to run the server locally for development:
    ```bash
    npm test
    ```
+
+## API Policy & Compliance
+
+This is an unofficial community integration and is not affiliated with or endorsed by Instructure. Before connecting to a live Canvas instance, verify that your usage complies with your institution's data governance policies (e.g., FERPA/privacy rules) and [Instructure's API Policy](https://www.instructure.com/policies/api-policy).
 
 ## License
 

@@ -19,8 +19,8 @@
 - **Dynamic Tool Usage**:
   - The legacy individual endpoint tools (e.g., `get_courses`) are no longer exposed. Instead, you must use `search_canvas_api` to look up the correct path and method, and use the method-specific execution tool (`call_canvas_api_get`, `call_canvas_api_post`, `call_canvas_api_put`, `call_canvas_api_delete`) to execute the request. Note that reference guides now directly document the REST API endpoints (e.g., `GET /api/v1/courses`); you can call them using the corresponding tool (e.g., `call_canvas_api_get`).
   - Do not create manual tool implementations; any new Canvas API capabilities must be introduced by downloading API definition markdown files with `download_docs.py` (into `docs/services/canvas/resources/`) and regenerating `canvas-lms-mcp/tools/endpoints.json` via `canvas-lms-mcp/generate_tools.py`.
-- **Manual Pagination**:
-  - The execution tools (e.g., `call_canvas_api_get`) do not auto-paginate. You must handle pagination manually by passing `page` and `per_page` in `query_params`. If the returned array length equals `per_page`, increment the `page` number and fetch again if more results are needed.
+- **Pagination**:
+  - `call_canvas_api_get` returns a single page by default; handle pagination manually via `page` and `per_page` in `query_params`, or pass `auto_paginate: true` (with optional `max_pages`, default 10, max 50) to follow same-origin `Link` `rel="next"` headers automatically.
 
 ## Git Workflow & Branch Policy
 - **Branch Protection & Development Branch (`dev`)**: Direct pushes/commits to protected branches (e.g. `master` or main release branches) are restricted. Perform all future feature development, testing, and documentation edits on the `dev` branch.
