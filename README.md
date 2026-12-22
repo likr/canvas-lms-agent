@@ -4,12 +4,12 @@ AI agent integration for **Canvas LMS**, combining a lightweight Model Context P
 
 ## Deliverables
 
-- **Canvas LMS MCP Server ([`@likr/canvas-lms-mcp`](canvas-lms-mcp/README.md), v2.0.0)**: A stdio MCP server in plain JavaScript that exposes **1,087** Canvas LMS REST API endpoints through 5 dynamic, HTTP-method-specific tools.
+- **Canvas LMS MCP Server ([`@likr/canvas-lms-mcp`](canvas-lms-mcp/README.md), v2.1.0)**: A stdio MCP server in plain JavaScript that exposes **1,087** Canvas LMS REST API endpoints through 5 dynamic, HTTP-method-specific tools.
 - **Canvas LMS Agent Skill ([`canvas-lms`](.agents/skills/canvas-lms/SKILL.md))**: Structured guidance, role-based workflows (Student vs. Teacher/TA/Admin), and endpoint references for using the MCP server effectively.
 
 ---
 
-## Architecture & Available MCP Tools (v2.0.0)
+## Architecture & Available MCP Tools (v2.1.0)
 
 Instead of registering over a thousand individual tool schemas, `@likr/canvas-lms-mcp` exposes a compact set of 5 dynamic tools backed by `canvas-lms-mcp/tools/endpoints.json`:
 
@@ -71,7 +71,7 @@ See [.agents/skills/canvas-lms/SKILL.md](.agents/skills/canvas-lms/SKILL.md) for
 
 ```text
 .
-├── canvas-lms-mcp/            # @likr/canvas-lms-mcp Node.js MCP server (v2.0.0)
+├── canvas-lms-mcp/            # @likr/canvas-lms-mcp Node.js MCP server (v2.1.0)
 │   ├── index.js               # stdio MCP server entrypoint
 │   ├── client.js              # Axios client factory configured from env vars
 │   ├── tools/

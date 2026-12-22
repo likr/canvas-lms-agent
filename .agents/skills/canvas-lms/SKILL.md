@@ -5,7 +5,7 @@ description: Use this skill when managing any Canvas LMS tasks, including checki
 
 # Canvas LMS Skill Guide
 
-This skill guide provides the entry point for utilizing the Canvas LMS MCP Server (`@likr/canvas-lms-mcp` v2.0.0) tools to interact with Canvas APIs.
+This skill guide provides the entry point for utilizing the Canvas LMS MCP Server (`@likr/canvas-lms-mcp` v2.1.0) tools to interact with Canvas APIs.
 
 ## Setup / Initialization
 
