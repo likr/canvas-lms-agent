@@ -18,18 +18,18 @@
   - Retrieve lists dynamically (e.g. fetching grades/courses first), select a valid student `user_id` from the active response data, and pass it dynamically to subsequent write/grading test cases.
 - **Dynamic Tool Usage**:
   - The legacy individual endpoint tools (e.g., `get_courses`) are no longer exposed. Instead, you must use `search_canvas_api` to look up the correct path and method, and use the method-specific execution tool (`call_canvas_api_get`, `call_canvas_api_post`, `call_canvas_api_put`, `call_canvas_api_delete`) to execute the request. Note that reference guides now directly document the REST API endpoints (e.g., `GET /api/v1/courses`); you can call them using the corresponding tool (e.g., `call_canvas_api_get`).
-  - Do not create manual tool implementations; any new Canvas API capabilities must be introduced by updating the API definition markdown files in `docs/services/canvas/resources/` and running the `generate_tools.py` script.
+  - Do not create manual tool implementations; any new Canvas API capabilities must be introduced by downloading API definition markdown files with `download_docs.py` (into `docs/services/canvas/resources/`) and regenerating `canvas-lms-mcp/tools/endpoints.json` via `canvas-lms-mcp/generate_tools.py`.
 - **Manual Pagination**:
   - The execution tools (e.g., `call_canvas_api_get`) do not auto-paginate. You must handle pagination manually by passing `page` and `per_page` in `query_params`. If the returned array length equals `per_page`, increment the `page` number and fetch again if more results are needed.
 
 ## Git Workflow & Branch Policy
 - **Branch Protection & Development Branch (`dev`)**: Direct pushes/commits to protected branches (e.g. `master` or main release branches) are restricted. Perform all future feature development, testing, and documentation edits on the `dev` branch.
 - **Pull Request Operation**: Merging changes from the `dev` branch into protected main branches must be handled through Pull Requests (PRs) rather than direct merges or pushes.
-- **Task Completion Workflow (Tests, Commits, & PRs)**: Upon completing any task, you must run all unit tests and create a Pull Request to merge your changes. Follow the detailed instructions in [git_workflow.md](file:///home/likr/work/likr/canvas-lms-agent/.agents/references/git_workflow.md).
+- **Task Completion Workflow (Tests, Commits, & PRs)**: Upon completing any task, you must run all unit tests and create a Pull Request to merge your changes. Follow the detailed instructions in [git_workflow.md](references/git_workflow.md).
 
 ## Rule Maintenance & Progressive Disclosure
 - **Concise AGENTS.md**: Keep this rules document simple, clean, and highly scannable. Avoid bloat.
 - **Reference Delegation**: When adding new guidelines, learnings, or detailed technical procedures, summarize them in a brief bullet point here, and delegate the comprehensive details (such as command examples, schemas, and scripts) to a separate file under `.agents/references/` or the respective skill's `references/` directory.
-- **Explicit Linking**: Always include a clickable absolute Markdown link (`file://` scheme) from this file to the delegated detailed reference document.
+- **Explicit Linking**: Always use relative Markdown links (e.g., `[git_workflow.md](references/git_workflow.md)`) from this file to the delegated detailed reference document so links remain valid across machines, clones, and GitHub.
 
 

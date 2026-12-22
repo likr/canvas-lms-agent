@@ -23,7 +23,7 @@ Run the unit and integration tests under `canvas-lms-mcp`:
 ```bash
 npm --prefix canvas-lms-mcp test
 ```
-All tests must pass. Note that integration tests require a valid `CANVAS_API_TOKEN` and `CANVAS_BASE_URL` in `.env` to execute; otherwise, they will be skipped gracefully. If any test fails, fix the code and re-run.
+All tests must pass. Note that `npm --prefix canvas-lms-mcp test` runs offline unit tests using Node's built-in `node:test` runner and does not require a `.env` file. A `.env` file with `CANVAS_API_TOKEN` and `CANVAS_BASE_URL` is only required when running the MCP server against a live Canvas instance. If any test fails, fix the code and re-run.
 
 ---
 
@@ -31,11 +31,11 @@ All tests must pass. Note that integration tests require a valid `CANVAS_API_TOK
 Before committing, evaluate whether this task yielded reusable patterns, API usage gotchas, technical guidelines, or process optimizations that should apply to future tasks.
 
 ### Enforce Progressive Disclosure
-When persisting rules to [AGENTS.md](file:///home/likr/work/likr/canvas-lms-agent/.agents/AGENTS.md), you must keep the main rules file clean, concise, and scannable:
+When persisting rules to [AGENTS.md](../AGENTS.md), you must keep the main rules file clean, concise, and scannable:
 
 1. **High-Level Bullet in AGENTS.md**: Add only a brief description of the rule under the relevant header in `AGENTS.md`.
 2. **Detailed Document in references/**: Place code snippets, exhaustive command options, error logs, and detailed descriptions in a new Markdown file within `.agents/references/` (e.g., `.agents/references/new_guideline.md`).
-3. **Link**: Insert a clickable link in `AGENTS.md` pointing to the new detail file using absolute path notation (e.g., `[new_guideline.md](file:///home/likr/work/likr/canvas-lms-agent/.agents/references/new_guideline.md)`).
+3. **Link**: Insert a relative Markdown link in `AGENTS.md` pointing to the new detail file (e.g., `[new_guideline.md](references/new_guideline.md)`).
 
 ---
 
@@ -66,7 +66,7 @@ git push origin dev
 ```
 
 ### Create Pull Request
-Use the `github-mcp-server` tool `create_pull_request` (or the `gh` CLI if available) to create a Pull Request.
+Use the `gh` CLI (`gh pr create`) or the `github-mcp-server` tool `create_pull_request` to create a Pull Request.
 
 **PR Parameters:**
 - **Repository**: `likr/canvas-lms-agent`
@@ -75,7 +75,7 @@ Use the `github-mcp-server` tool `create_pull_request` (or the `gh` CLI if avail
 - **Title**: Describe the feature or fix (e.g., `Merge dev into master: Implement task completion workflow`)
 - **Body**: Summarize:
   1. Key changes made
-  2. Verification status (JUnit/verification test results)
+  2. Verification status (unit test results from `npm --prefix canvas-lms-mcp test`)
   3. Any manual verification performed
 
 After creating the PR, do not attempt to merge it directly. Report the PR link to the user and conclude your task.
